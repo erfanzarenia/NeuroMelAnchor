@@ -8,7 +8,7 @@ Assumes Phase 1 has placed each subject's native mean NM image at:
 Workflow:
     1. Trim an external MNI brainstem prior to a fixed midbrain subregion.
     2. Split the trimmed prior into bilateral L/R halves.
-    3. Find each subject's L/R SN centroid in MNI from top-intensity voxels.
+    3. Find each subject's L/R SNc centroid in MNI from top-intensity voxels.
     4. Pre-align each subject to the cohort-average centroid via translation.
     5. Mask each subject to the midbrain region.
     6. Initial template = correlation-weighted mean of pre-aligned, masked subjects.

@@ -1,4 +1,4 @@
-# Python environment for the NeuroMelAnchor pipeline and tools.
+# Python environment for the NeuroMelAnchor pipeline.
 #
 # Pinned from the working environment used for the September 2026 runs.
 # ANTs, SPM12 (with MATLAB) and ITK-SNAP are external programs and are not

@@ -10,7 +10,7 @@ The 0.5 mm file is not committed to the repository (it is ~30 MB and fully
 derived), so run this once after cloning if you intend to use ``--hires`` or the
 V4 drawing template.
 
-    python workflow/tools/resample_mni_reference.py \
+    python workflow/scripts/resample_mni_reference.py \
         --out-dir resources/tpl-MNI152NLin2009cAsym
 """
 import argparse

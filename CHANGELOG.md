@@ -1,5 +1,41 @@
 # Changelog
 
+## November 2026: atlas licences, SNc wording and removals
+
+- **Atlas licences.** Every file in `resources/` was checked against its upstream licence.
+  CIT168 (CC BY 4.0), the NMS-SNc atlas (GNU AGPL v3), the Harvard-Oxford brainstem mask
+  (CC BY-SA 4.0) and the MNI template (a copyright notice) may be redistributed and stay.
+  `resources/README.md` now gives each file's source, licence and the changes made to it,
+  `NMS_prob/NOTICE.md` records the change made to the NMS file, and
+  `LICENSE_MNI152NLin2009cAsym.txt` carries the MNI copyright notice. The NMS-SNc atlas was
+  credited to Cassidy et al.; it is by Safai et al. (2020).
+- **The BrainstemNavigator priors are removed.** `HarvardOxford/Midbrain.nii.gz` and
+  `HarvardOxford/Brainstem_Midbrain.nii.gz` were made from BrainstemNavigator, whose licence
+  does not allow sharing files derived from it. The V4 drawing template needs `Midbrain.nii.gz`,
+  so it is now built once after cloning from your own copy of BrainstemNavigator
+  ([docs/INSTALL.md](docs/INSTALL.md), step 8), and the script stops with `Midbrain prior not
+  found` before the V4 build when it is missing. `.gitignore` excludes both priors and the
+  0.5 mm MNI reference, so local builds cannot be committed.
+- **`resources/retired_traces/` is removed.** Nothing read the MNI-space tracings of
+  2026-03-29 and 2026-07-09.
+- **`workflow/tools/` is removed.** `bids_rename.py`, `prepare_biogen_3t.py`,
+  `mp2rage_uniden.py`, `mp2rage_uniden_batch.sh`, `fit_r2star.py` and `make_brainstem_mask.py`
+  are deleted. The two that the pipeline depends on move to `workflow/scripts/`:
+  `resample_mni_reference.py`, for the 0.5 mm MNI reference, and `make_midbrain_prior.py`.
+- **SNc instead of SN.** The documentation, help texts, log and error messages, QC figure
+  titles and the ITK-SNAP label now say SNc, the substantia nigra pars compacta, wherever they
+  mean the NM-defined region that is traced and segmented. SN stays where the whole substantia
+  nigra is meant. File names are unchanged (`Native_SN_Search_Region.nii.gz`, `SN_Mask_QC.json`,
+  `SN_Template_V4.nii.gz`, the manual masks' `label-SN`), so existing outputs and manual masks
+  still work. Two quoted messages change: `SNc mask missing` and `The seed image and the warped
+  SNc trace are not on the same voxel grid`.
+- **References.** The README adds the NMS-SNc atlas, the MNI template and TemplateFlow, the
+  Harvard-Oxford papers and the BrainstemNavigator papers, and completes the Nakamura et al.
+  entry. `docs/DATA_SPECIFICATION.md` cites the MP2RAGE denoising method in place of the removed
+  script.
+- **Checks.** The tests drop the tools, look for the two moved scripts, and check that the files
+  built after cloning are ignored by Git and that the licence notices are in place.
+
 ## September 2026
 
 Brings the repository up to date with the pipeline as it is actually run, and reorganizes it.

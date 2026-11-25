@@ -17,7 +17,7 @@ Current as of pipeline v3.0 (2026-09-14).
   group average, the ITK-SNAP launch, and label splitting and validation. Both the
   `v4` and `naive` drawing paths work.
 - **Stage 2: inverse normalization and NM masks.** Subject-to-template registration,
-  inverse warping of SN and CP, the search region, the contrast map, the NM mask with
+  inverse warping of SNc and CP, the search region, the contrast map, the NM mask with
   closing, the core-rim variant, probabilistic atlas warping and thresholding, atlas
   anchoring, and pairwise scoring.
 - **Group QC** (`workflow/qc/group_qc.py`). Per-subject dashboards and output
@@ -25,8 +25,9 @@ Current as of pipeline v3.0 (2026-09-14).
   accuracy and contour figures, the NM-blind control and the statistics table.
 - **`--hires`** 0.5 mm re-warping.
 - **`--test`** single-subject mode with `_TEST`-suffixed group outputs.
-- **Standalone tools** in `workflow/tools/` and the **figure script** in
-  `workflow/figures/`, all with working command lines.
+- **The resource builders** `workflow/scripts/resample_mni_reference.py` and
+  `make_midbrain_prior.py`, and the **figure script** in `workflow/figures/`, all with working
+  command lines.
 
 ## Implemented but lightly exercised
 
@@ -55,7 +56,7 @@ Current as of pipeline v3.0 (2026-09-14).
   but nothing reads it. All settings are command-line options or module-level
   constants.
 - **No VTA segmentation.** The project's original aims included the ventral tegmental
-  area; only the SN is implemented. The CIT168 VTA resources are present but unused.
+  area; only the SNc is implemented. The CIT168 VTA resources are present but unused.
 - **No packaging.** No `pyproject.toml` and no console entry points; scripts are run
   by path.
 - **No CI.** The checks in `tests/` are not run automatically.
@@ -93,7 +94,7 @@ Current as of pipeline v3.0 (2026-09-14).
 6. **Several constants are acknowledged as arbitrary in the source**, including the
    core erosion distance and the minimum cluster size. Sensitivity to them has not
    been measured.
-7. **Keeping two components assumes a bilateral SN.** If the two sides merge into one
+7. **Keeping two components assumes a bilateral SNc.** If the two sides merge into one
    component, or one side is missed, the component filter handles it silently. The
    counts in `Group_QC_Component_Summary.csv` are the check.
 8. **The tracing is one rater's, drawn once.** Neither inter-rater nor intra-rater

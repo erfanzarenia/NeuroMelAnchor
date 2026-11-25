@@ -12,10 +12,11 @@ import sys
 
 import pytest
 
-from conftest import (REPO_ROOT, SCRIPTS_DIR, TOOLS_DIR, FIGURES_DIR, QC_DIR, free_variables,
+from conftest import (REPO_ROOT, SCRIPTS_DIR, FIGURES_DIR, QC_DIR, free_variables,
                       nipype_function_node_names, pipeline_source)
 
 ALL_PYTHON = sorted(p for p in REPO_ROOT.rglob("*.py") if ".git" not in p.parts)
+ALL_SHELL = sorted(p for p in REPO_ROOT.rglob("*.sh") if ".git" not in p.parts)
 
 # Options other code and the documentation depend on. Renaming one silently
 # breaks every recorded command, so they are pinned here.
@@ -42,7 +43,7 @@ def test_python_files_parse(path):
 
 
 def test_shell_scripts_parse():
-    for path in TOOLS_DIR.rglob("*.sh"):
+    for path in ALL_SHELL:
         result = subprocess.run(["bash", "-n", str(path)], capture_output=True, text=True)
         assert result.returncode == 0, f"{path.name}: {result.stderr}"
 
@@ -83,11 +84,10 @@ def test_nipype_function_nodes_are_self_contained(name):
                       f"inside the function or Nipype will fail in the worker")
 
 
-# Standalone command-line scripts: the tools, the QC reports and the figure script.
+# Standalone command-line scripts: the resource builders, the QC reports and the figure script.
 STANDALONE_SCRIPTS = [
-    *(TOOLS_DIR / name for name in [
-        "bids_rename.py", "fit_r2star.py", "make_brainstem_mask.py",
-        "make_midbrain_prior.py", "prepare_biogen_3t.py", "resample_mni_reference.py"]),
+    SCRIPTS_DIR / "resample_mni_reference.py",
+    SCRIPTS_DIR / "make_midbrain_prior.py",
     QC_DIR / "group_qc.py",
     FIGURES_DIR / "mask_comparison_figures.py",
 ]

@@ -187,7 +187,7 @@ def build_stage2_output_manifest(subject_id, output_path, manual_dir=None,
     required_mask_names = ["nm_seed", "atlas"]
     missing_required_masks = [name for name in required_mask_names if not mask_records[name]["exists"]]
     if manual_dir is not None and not mask_records["manual"]["exists"]:
-        manifest_warnings.append("Manual mask directory was provided, but this subject has no matching manual SN mask")
+        manifest_warnings.append("Manual mask directory was provided, but this subject has no matching manual SNc mask")
 
     manifest = {}
     manifest["subject_id"] = subject_id
@@ -744,7 +744,7 @@ def build_contour_figure(subject_id, subject_qc, output_path, manual_dir, output
     expert_mask = nib.load(str(manual_matches[0])).get_fdata() > 0
 
     # Choose slices from where the expert mask actually has substance, otherwise
-    # a few stray voxels far from the SN would otherwise place slices in empty space.
+    # a few stray voxels far from the SNc would otherwise place slices in empty space.
     slice_areas = expert_mask.sum(axis=(0, 1))
     solid_slices = np.flatnonzero(slice_areas >= 0.10 * slice_areas.max())
     slices = np.percentile(solid_slices, [25, 50, 75]).astype(int)
@@ -793,7 +793,7 @@ def build_contour_figure(subject_id, subject_qc, output_path, manual_dir, output
     return output_file
 
 def subject_intensities(subject_id, output_path):
-    """NM intensities inside the CP reference region and the SN search region."""
+    """NM intensities inside the CP reference region and the SNc search region."""
     anat_dir = Path(output_path) / subject_id / "anat"
     search_file = anat_dir / "Native_SN_Search_Region.nii.gz"
     if not search_file.exists():
@@ -839,7 +839,7 @@ def build_contrast_histogram_figure(subject_ids, output_path, output_file):
     axis.set_ylabel('Density')
     axis.set_title(f'NM contrast across the cohort (n = {len(cp_ratios)}; line = mean, band = IQR)', fontsize=11)
     axis.legend(handles=[plt.Line2D([0], [0], color='#4C72B0', lw=2, label='Cerebral peduncle'),
-                         plt.Line2D([0], [0], color='#C44E52', lw=2, label='SN search region')], fontsize=9)
+                         plt.Line2D([0], [0], color='#C44E52', lw=2, label='SNc search region')], fontsize=9)
     axis.spines[['top', 'right']].set_visible(False)
     fig.tight_layout()
     save_qc_figure(fig, output_file)
@@ -849,7 +849,7 @@ def build_contrast_histogram_figure(subject_ids, output_path, output_file):
 def nm_blind_control_rows(subject_ids, output_path, manual_dir, seed_cnr_percentile=55):
     """
     Compare three masks per subject against the expert mask.
-    drawing: the propagated SN drawing (registration only).
+    drawing: the propagated SNc drawing (registration only).
     nm_blind: the same share of the search region the seed keeps (top 45% at percentile 55),
                but chosen by depth inside the region instead of by NM contrast.
     nm_seed: the NM contrast seed the pipeline produces.
@@ -884,7 +884,7 @@ def nm_blind_control_rows(subject_ids, output_path, manual_dir, seed_cnr_percent
         if not (seed.any() and search.any() and drawing.any() and expert.any()):
             continue
 
-        # Work in a box around the SN so the distance transforms stay fast.
+        # Work in a box around the SNc so the distance transforms stay fast.
         corners = np.argwhere(search | drawing | expert)
         box = tuple(slice(max(low - 12, 0), high + 13) for low, high in zip(corners.min(0), corners.max(0)))
         seed, search, drawing, expert = seed[box], search[box], drawing[box], expert[box]
@@ -1367,7 +1367,7 @@ def run_group_qc_stage(output_path, manual_dir, selected_subjects, test_mode=Fal
     ax1.set_xticks(range(1, current_pos))
     ax1.set_xticklabels(x_labels, rotation=15)
     ax1.set_ylabel("DICE coefficient", fontsize=11)
-    ax1.set_title("SN Mask Overlap: DICE", fontsize=12)
+    ax1.set_title("SNc Mask Overlap: DICE", fontsize=12)
     ax1.legend(fontsize=9, loc="lower right")
     ax1.spines[["top", "right"]].set_visible(False)
     fig1.tight_layout()
@@ -1441,7 +1441,7 @@ def run_group_qc_stage(output_path, manual_dir, selected_subjects, test_mode=Fal
         ax2.set_xticks(x_pos)
         ax2.set_xticklabels(sorted_subs, rotation=45, ha="right", fontsize=7)
         ax2.set_ylabel("HD95 (mm)", fontsize=11)
-        ax2.set_title("SN Mask Surface Distance: HD95", fontsize=12)
+        ax2.set_title("SNc Mask Surface Distance: HD95", fontsize=12)
 
         handles, labels = ax2.get_legend_handles_labels()
         unique = dict(zip(labels, handles))

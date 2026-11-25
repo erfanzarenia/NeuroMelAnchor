@@ -12,14 +12,16 @@ prior that covers midbrain plus pons and medulla. The two atlases do not share a
 voxel grid, so Harvard-Oxford is resampled onto the BrainstemNavigator grid by
 world coordinates with nearest-neighbour lookup.
 
-    python workflow/tools/make_midbrain_prior.py \
+    python workflow/scripts/make_midbrain_prior.py \
         --brainstem-navigator /path/to/BrainstemNavigatorv1.0/1.0/2a.BrainstemNucleiAtlas_MNI/labels_thresholded_binary_0.35 \
         --harvard-oxford-brainstem resources/tpl-MNI152NLin2009cAsym/HarvardOxford/Brainstem.nii.gz \
         --out resources/tpl-MNI152NLin2009cAsym/HarvardOxford/Midbrain.nii.gz \
         --out-combined resources/tpl-MNI152NLin2009cAsym/HarvardOxford/Brainstem_Midbrain.nii.gz
 
-BrainstemNavigator is not redistributable, so the committed Midbrain.nii.gz was
-produced with this script and is kept in the repository for convenience.
+The V4 drawing template needs Midbrain.nii.gz. BrainstemNavigator's licence does not
+allow sharing files derived from it outside your organization, so neither output is
+kept in the repository: download BrainstemNavigator from NITRC and run this once after
+cloning. See resources/README.md.
 """
 import argparse
 from pathlib import Path

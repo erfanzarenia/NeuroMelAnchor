@@ -109,7 +109,7 @@ the same. Do not modify the SaveLocation entry, or this will not work.
               <entry key="Color" value="0 255 0" />
               <entry key="Flags" value="1 1" />
               <entry key="Index" value="2" />
-              <entry key="Label" value="Substantia Nigra (Target)" />
+              <entry key="Label" value="Substantia Nigra pars compacta (Target)" />
             </folder>
           </folder>
           <folder key="MeshOptions" >

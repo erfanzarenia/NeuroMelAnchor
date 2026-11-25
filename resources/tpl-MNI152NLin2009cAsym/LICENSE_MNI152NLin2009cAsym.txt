@@ -1,0 +1,10 @@
+Licence of MNI152NLin2009cAsym_res-1_desc-brain_T1w.nii.gz, the ICBM 2009c nonlinear
+asymmetric template, as distributed by TemplateFlow (tpl-MNI152NLin2009cAsym/LICENSE). It also
+applies to MNI152NLin2009cAsym_res-05_desc-brain_T1w.nii.gz when that file is built from it.
+
+Copyright (C) 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University.
+Permission to use, copy, modify, and distribute this software and its documentation for any purpose and without fee is
+hereby granted, provided that the above copyright notice appear in all copies. The authors and McGill University make
+no representations about the suitability of this software for any purpose. It is provided "as is" without express or
+implied warranty. The authors are not responsible for any data loss, equipment damage, property loss, or injury to
+subjects or patients resulting from the use or misuse of this software package.

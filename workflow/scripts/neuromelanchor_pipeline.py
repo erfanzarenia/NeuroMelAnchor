@@ -23,13 +23,13 @@ Stage 1: Forward Normalisation
     11. Create group-average NM template
  
 Segment: Manual ROI Segmentation (ITK-SNAP)
-    Interactive segmentation of cerebral peduncle (label 1) and substantia nigra (label 2) on the
+    Interactive segmentation of cerebral peduncle (label 1) and substantia nigra pars compacta (label 2) on the
     group-average NM template.  
-    Masks are saved to resources/tpl-MNI152NLin2009cAsym/.
+    Masks are saved to <output_root>/manual_trace_v4/ (manual_trace/ with --drawing_template naive).
  
 Stage 2: Inverse Normalisation and CNR Seed Extraction
     1. Register subject NM mean to group template (Rigid + Affine + SyN)
-    2. Warp segmented SN and CP masks to native NM space via inverse transforms
+    2. Warp segmented SNc and CP masks to native NM space via inverse transforms
     3. Compute CNR map and NM-defined seed mask
     4. Compute Core-rim NM, probabilistic atlas, NMS atlas, and anchored-atlas comparisons
     5. Compute per-subject QC metrics and dashboards
@@ -60,14 +60,14 @@ Usage
         --stage all                         defaults to all; can run 1, segment, 2, or group_qc
         --test                              test run on the first subject
         --smooth 0                          defaults to 0; set a smoothing FWHM in mm if needed
-        --manual_dir  /path/to/manual_mask  for per-subject manual SN masks in Stage 2 QC
-        --search_dilation_mm 0              grow the propagated SN search region by this many mm
+        --manual_dir  /path/to/manual_mask  for per-subject manual SNc masks in Stage 2 QC
+        --search_dilation_mm 0              grow the propagated SNc search region by this many mm
 
 Limitations
 -------------------------------
 Currently the floor is not effectively introduced.
 The threshold is a simple within-subject percentile.
-The top 45% of SN voxels are labelled as SN; the remaining 55% are labelled as noise and removed.
+The top 45% of SNc voxels are labelled as SNc; the remaining 55% are labelled as noise and removed.
 This means the weaker subjects likely don't look as good and need to be reflected upon.
 The floor is supposed to help stop this, but it is certainly too low to ever work.
 
@@ -140,7 +140,7 @@ parser.add_argument("--n_procs", default=10, type=int, help="Number of parallel 
 parser.add_argument("--stage", choices=['1', 'segment', '2', 'group_qc', 'all'], default='all',
                      help="NeuroMelAnchor stage to run. Use group_qc to rebuild dashboards without rerunning registration (default: all)")
 parser.add_argument("--smooth", default=0, type=int, help="Smoothing FWHM kernel applied after MNI warp. Set to 0 to skip smoothing (default: 0)")
-parser.add_argument("--manual_dir", default=None, type=Path, help="Directory of per-subject manual SN Segmentations (optional for similarity QC during Stage 2)")
+parser.add_argument("--manual_dir", default=None, type=Path, help="Directory of per-subject manual SNc Segmentations (optional for similarity QC during Stage 2)")
 parser.add_argument("--prob_atlas_mni", default=None, type=Path, help="Optional probabilistic MNI SNc atlas for Stage 2 QC (default: CIT168 probabilistic SNc if present)")
 parser.add_argument("--prob_atlas_threshold", default=0.25, type=float, help="Probability threshold used after warping probabilistic SNc atlas to native space (default: 0.25)")
 parser.add_argument("--skip_prob_atlas", action="store_true", help="Disable optional probabilistic atlas Stage 2 QC")
@@ -153,15 +153,15 @@ parser.add_argument("--nm_image_strategy", choices=["mean", "first"], default="m
 parser.add_argument("--nm_image_n", default=None, type=int, help="Optional: in mean mode, average only the first N ComboEchoNM acquistions")
 parser.add_argument('--hires', action='store_true', help='Also output NM_MNI_res-05.nii at 0.5mm by re-applying saved transforms to a finer grid.')
 parser.add_argument('--skip_template_builder', action='store_true', help='Skip FireANTs iterative NM template build; use the naive group mean for ITK-SNAP instead')
-parser.add_argument('--drawing_template', choices=['v4', 'naive'], default='v4', help="Template the SN/CP masks are drawn on in --stage segment: v4 = FireANTs V4 midbrain template (default), naive = plain group mean")
+parser.add_argument('--drawing_template', choices=['v4', 'naive'], default='v4', help="Template the SNc/CP masks are drawn on in --stage segment: v4 = FireANTs V4 midbrain template (default), naive = plain group mean")
 parser.add_argument('--rebuild_template', action='store_true', help="Rebuild and re-align the V4 drawing template")
-parser.add_argument('--search_dilation_mm', default=0.0, type=float, help="Grow the propagated SN search region by this many mm before NM refinement (default: 0 = current behaviour)")
+parser.add_argument('--search_dilation_mm', default=0.0, type=float, help="Grow the propagated SNc search region by this many mm before NM refinement (default: 0 = current behaviour)")
 parser.add_argument("--dataset", choices=["biogen", "snit"], default="biogen",help="Input file naming: biogen = sub-X_run-1_echo-N_part-mag_MEGRE + sub-X_acq-T1w; "
                          "snit = sub-X_acq-NM_rec-DIS2D_run-*_echo-N_part-mag_GRE + sub-X_acq-MP2RAGEpostproc_run-01_T1w (default: biogen)")
 parser.add_argument('--seed_cnr_floor', default=0.05, type=float, help="Absolute minimum CNR for a voxel to enter the NM seed (default: 0.05)")
 parser.add_argument('--seed_cnr_percentile', default=55, type=float, help="Subject-adaptive percentile of search-region CNR; the seed keeps voxels above it. Set low (0-5) to let --seed_cnr_floor define the mask absolutely (default: 55)")
 parser.add_argument('--seed_min_cluster_voxels', default=15, type=int, help="Drop connected clusters smaller than this many voxels (default: 15)")
-parser.add_argument('--seed_components_to_keep', default=2, type=int, help="Keep only the N largest connected components; SN is bilateral so 2 is correct (default: 2)")
+parser.add_argument('--seed_components_to_keep', default=2, type=int, help="Keep only the N largest connected components; SNc is bilateral so 2 is correct (default: 2)")
 parser.add_argument("--nm_input", choices=["combo", "echo"], default="combo", help="NM source: 'combo' = vendor-combined multi-echo GRE (default, higher SNR)'echo' = single MEGRE echo, selected by --nm_echo")
 parser.add_argument("--nm_echo", default=3, type=int, help="Echo number to use when --nm_input echo (default: 2)")
 parser.add_argument('--seed_cnr_fwhm', default=1.0, type=float, help="FWHM (mm) used to smooth the CNR map before thresholding the seed (default: 1.0; 1.5 recommended)")
@@ -169,7 +169,7 @@ parser.add_argument('--seed_slice_fill', action='store_true', help="Fill holes w
 parser.add_argument('--skip_group_qc', action='store_true', help="Do not build the QC reports after Stage 2 (they can be rebuilt later with --stage group_qc or workflow/qc/group_qc.py)")
 parser.add_argument('--skip_t1_outputs', action='store_true', help="Stage 2: do not write T1w-space copies of the seed. By default the seed is moved to T1w with the stage-1 rigid NM->T1 transform (linear, >= 0.5, largest pieces kept)")
 parser.add_argument('--seed_image', choices=['n4', 'raw'], default='n4', help="Stage 2: image the seed is built from. n4 = stage-1 bias-corrected image (default); raw = the same NM run without bias correction")
-parser.add_argument('--trace_route', choices=['template', 't1'], default='template', help="Stage 2: how the SN/CP traces reach NM space. template = stage-2 NM->template registration (default); t1 = stage-1 transforms (NM->T1, then T1->MNI)")
+parser.add_argument('--trace_route', choices=['template', 't1'], default='template', help="Stage 2: how the SNc/CP traces reach NM space. template = stage-2 NM->template registration (default); t1 = stage-1 transforms (NM->T1, then T1->MNI)")
 parser.add_argument('--t1_interp', choices=['linear', 'nearest'], default='linear', help="Stage 2: how the seed is moved from NM to T1w space. linear = linear, then keep >= 0.5 (default); nearest = nearest-neighbour")
 parser.add_argument('--t1_seed_res', type=float, default=None,
                     help="T1 seed voxel size in mm; omitted = original T1 grid")
@@ -319,6 +319,11 @@ def build_v4_template(project_root, output_base, v4_template):
     """
     if not Path(output_base).resolve().is_relative_to(Path(project_root).resolve()):
         raise ValueError("--output_root must sit inside --project_root so the container can see it.")
+    midbrain_prior = mask_dir / "HarvardOxford" / "Midbrain.nii.gz"
+    if not midbrain_prior.exists():
+        raise FileNotFoundError(f"Midbrain prior not found at {midbrain_prior}. Build it once from "
+                                "BrainstemNavigator with workflow/scripts/make_midbrain_prior.py; "
+                                "see resources/README.md.")
 
     container_cmd = get_container_cmd(project_root)
     if container_cmd is None:
@@ -330,7 +335,7 @@ def build_v4_template(project_root, output_base, v4_template):
         "--output-root", str(output_base),
         "--work-dir", str(Path(v4_template).parent / "build"),
         "--output-template", str(v4_template),
-        "--mni-prior", str(mask_dir / "HarvardOxford" / "Midbrain.nii.gz"),
+        "--mni-prior", str(midbrain_prior),
         "--iterations", "12",
         "--rigid",
         "--shape-avg",
@@ -429,7 +434,7 @@ def images_share_grid(first_image_path, second_image_path):
 
 
 def write_itksnap_label_file(label_file_path):
-    """Write the label names and colours ITK-SNAP shows while you draw (1 = CP in cyan, 2 = SN in yellow)."""
+    """Write the label names and colours ITK-SNAP shows while you draw (1 = CP in cyan, 2 = SNc in yellow)."""
     label_lines = [
         "################################################",
         "# ITK-SnAP Label Description File",
@@ -437,7 +442,7 @@ def write_itksnap_label_file(label_file_path):
         "################################################",
         '    0     0    0    0        0  0  0    "Clear Label"',
         '    1   255    0    0        1  1  1    "Cerebral Penducle (Background)"',
-        '    2     0  255    0        1  1  1    "Substantia Nigra (Target)"',
+        '    2     0  255    0        1  1  1    "Substantia Nigra pars compacta (Target)"',
     ]
     with open(label_file_path, 'w') as f:
         f.write("\n".join(label_lines) + "\n")
@@ -582,7 +587,7 @@ if run_phase2:
         log.info("No NMS probabilistic SNc atlas found or requested; Stage 2 will skip NMS QC.")
 
 if run_phase2 and not run_segment:
-    require_existing_file(SN_mask, "SN mask missing... \n Run --stage segment first to create it")
+    require_existing_file(SN_mask, "SNc mask missing... \n Run --stage segment first to create it")
     require_existing_file(CP_mask, "CP mask missing... \n Run --stage segment first to create it")
 
 group_average_path = str(output_base / "Study-Specific_NM_Template.nii.gz")
@@ -753,7 +758,7 @@ def extract_tractography_seed(nm_image, native_sn_mask, native_cp_mask, cnr_floo
 
     The mask is built from NM contrast relative to the cerebral peduncle (CP).
     The final threshold is subject-adaptive: it keeps voxels above the fixed CNR
-    floor and above a chosen percentile of this subject's SN-search CNR values.
+    floor and above a chosen percentile of this subject's SNc-search CNR values.
     """
     import os
     import json
@@ -791,7 +796,7 @@ def extract_tractography_seed(nm_image, native_sn_mask, native_cp_mask, cnr_floo
     sn_mask = nib.load(native_sn_mask).get_fdata().astype(bool)
     cp_mask = nib.load(native_cp_mask).get_fdata().astype(bool)
     if nm_data.shape[:3] != sn_mask.shape or not np.allclose(nm_img.affine, nib.load(native_sn_mask).affine, atol=1e-4):
-        raise ValueError("The seed image and the warped SN trace are not on the same voxel grid.")
+        raise ValueError("The seed image and the warped SNc trace are not on the same voxel grid.")
     
     cp_mask_eroded = ndi.binary_erosion(cp_mask, iterations=1)
     if cp_mask_eroded.sum() < 20:
@@ -799,7 +804,7 @@ def extract_tractography_seed(nm_image, native_sn_mask, native_cp_mask, cnr_floo
         cp_mask_eroded = cp_mask
 
     if not sn_mask.any() or not cp_mask.any():
-        raise ValueError(f"Empty mask detected. SN voxels: {sn_mask.sum()} | CP voxels: {cp_mask.sum()}")
+        raise ValueError(f"Empty mask detected. SNc voxels: {sn_mask.sum()} | CP voxels: {cp_mask.sum()}")
 
     cp_values = nm_data[cp_mask_eroded]
     cp_values = cp_values[np.isfinite(cp_values) & (cp_values > 0)]
@@ -809,7 +814,7 @@ def extract_tractography_seed(nm_image, native_sn_mask, native_cp_mask, cnr_floo
 
     if cp_values.size < 10 or sn_values.size < 10:
         raise ValueError(
-            f"Insufficient positive intensity samples. CP: {cp_values.size}, SN: {sn_values.size}")
+            f"Insufficient positive intensity samples. CP: {cp_values.size}, SNc: {sn_values.size}")
 
     try:
         cp_intensity_grid = np.linspace(cp_values.min(), cp_values.max(), 1000)
@@ -832,7 +837,7 @@ def extract_tractography_seed(nm_image, native_sn_mask, native_cp_mask, cnr_floo
     sn_cnr_values = smoothed_cnr_data[sn_mask]
     sn_cnr_values = sn_cnr_values[np.isfinite(sn_cnr_values)]
     if sn_cnr_values.size == 0:
-        raise ValueError("No finite CNR values found inside the native SN search mask.")
+        raise ValueError("No finite CNR values found inside the native SNc search mask.")
     adaptive_cnr_bound = float(np.percentile(sn_cnr_values, float(cnr_percentile)))
     lower_cnr_bound = max(float(cnr_floor), adaptive_cnr_bound)
     # The upper bound drops the brightest 1% of search-region voxels.
@@ -870,11 +875,11 @@ def extract_tractography_seed(nm_image, native_sn_mask, native_cp_mask, cnr_floo
     histogram_bins = np.linspace(np.percentile(all_values, 1), np.percentile(all_values, 99), 60)
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.hist(cp_values, bins=histogram_bins, alpha=0.55, color='b', label='CP (background)', density=True)
-    ax.hist(sn_values, bins=histogram_bins, alpha=0.55, color='y', label='SN (signal)', density=True)
+    ax.hist(sn_values, bins=histogram_bins, alpha=0.55, color='y', label='SNc (signal)', density=True)
     ax.axvline(cp_reference_intensity, color='m', lw=1.2, ls='--', label=f'CP mode = {cp_reference_intensity:.1f}',)
     ax.set_title(
-        f'SN vs CP intensities | CNR threshold = {lower_cnr_bound:.3f} | '
-        f'mean SN CNR = {np.mean(smoothed_cnr_data[sn_mask]):.3f} | '
+        f'SNc vs CP intensities | CNR threshold = {lower_cnr_bound:.3f} | '
+        f'mean SNc CNR = {np.mean(smoothed_cnr_data[sn_mask]):.3f} | '
         f'seed voxels = {int(final_seed_mask.sum())}',
         fontsize=9,)
     ax.set_xlabel('Voxel intensity', fontsize=9)
@@ -1021,7 +1026,7 @@ def create_core_rim_nm_mask(cnr_map, native_sn_mask, core_erosion_mm=1.0, core_c
     rim_cnr_threshold=0.10, min_cluster_vox=25, keep_components=2,
 ):
     """
-    Create a stricter NM mask by treating the SN core and rim differently.
+    Create a stricter NM mask by treating the SNc core and rim differently.
 
     The core is allowed to use a lower CNR threshold because it is spatially
     more trustworthy. The rim uses a higher CNR threshold because boundary
@@ -1040,9 +1045,9 @@ def create_core_rim_nm_mask(cnr_map, native_sn_mask, core_erosion_mm=1.0, core_c
     sn_mask = sn_img.get_fdata().astype(bool)
 
     if cnr_img.shape != sn_img.shape:
-        raise ValueError(f"Shape mismatch: CNR {cnr_img.shape} vs native SN {sn_img.shape}.")
+        raise ValueError(f"Shape mismatch: CNR {cnr_img.shape} vs native SNc {sn_img.shape}.")
     if not np.allclose(cnr_img.affine, sn_img.affine, atol=1e-3):
-        raise ValueError("Affine mismatch: CNR map and native SN mask not in same space.")
+        raise ValueError("Affine mismatch: CNR map and native SNc mask not in same space.")
 
     voxel_size_mm = tuple(float(z) for z in cnr_img.header.get_zooms()[:3])
     finite_cnr_voxels = np.isfinite(cnr_data)
@@ -1552,7 +1557,7 @@ def compute_mask_qc(
             qc['flags'].append('Anchoring reduced DICE vs manual; CNR seed may be poorly defined')
 
     if qc['n_voxels_cnr'] < 20:
-        qc['flags'].append('CNR seed very small (<20 voxels); check CNR map and SN registration')
+        qc['flags'].append('CNR seed very small (<20 voxels); check CNR map and SNc registration')
     cnr_components = qc['mask_components']['cnr']
     if cnr_components['n_components'] > 2:
         qc['flags'].append('CNR seed has >2 connected components; HD95 may be inflated by islands')
@@ -1577,10 +1582,10 @@ def compute_mask_qc(
 
 def dilate_search_region(native_sn_mask, dilation_mm=0.0):
     """
-    Grow the propagated SN search region by a few millimetres.
+    Grow the propagated SNc search region by a few millimetres.
 
     The NM refinement can only keep voxels inside this region, so a tight drawing
-    caps how much of the SN it can ever find. Growing it slightly lets the subject's
+    caps how much of the SNc it can ever find. Growing it slightly lets the subject's
     own NM contrast decide the boundary instead of the drawn outline.
     """
     import os
@@ -2020,8 +2025,8 @@ if run_segment and use_v4_drawing:
 
     log.info(f"{'='*60}")
     log.info("Manaul Segmentation Required (V4 template)...")
-    log.info("1. Cerebral Penducle (CP) - Background reference Region  -> label 1")
-    log.info("2. Substantia Nigra (SN) - NM signal region              -> label 2")
+    log.info("1. Cerebral Penducle (CP) - Background reference Region     -> label 1")
+    log.info("2. Substantia Nigra pars compacta (SNc) - NM signal region  -> label 2")
     log.info("V4 opens cropped to the midbrain, so no navigation is needed.")
     log.info(f"{'-'*60}")
     log.info("Save your segmentation (Ctrl + S), then close the ITK-SNAP window to resume the pipeline.")
@@ -2061,7 +2066,7 @@ if run_segment and not use_v4_drawing:
     log.info(f"{'='*60}")
     log.info("Manaul Segmentation Required...")
     log.info("1. Cerebral Penducle (CP) - Background reference Region")
-    log.info("2. Substantia Nigra (SN) - NM signal region")
+    log.info("2. Substantia Nigra pars compacta (SNc) - NM signal region")
     log.info("1. Jump to Midbrain : Type  98  109   61 in the 'Cursor Position' box (center-left) and hit Enter.")
     log.info("2. Center Cameras   : Click 'zoom to fit' below the image")
     log.info("3. Zoom In          : Below 'Cursor Inspector', click Magnifcation Symbol and zoom into MidBrain.")
@@ -2093,7 +2098,7 @@ if run_segment:
 if run_phase2:
     if use_v4_drawing and not images_share_grid(SN_mask, v4_aligned_template):
         raise ValueError(f"{SN_mask} is not on the V4 drawing grid. Re-run --stage segment.")
-    log.info(f"Stage 2 drawing masks: SN={SN_mask} | CP={CP_mask}")
+    log.info(f"Stage 2 drawing masks: SNc={SN_mask} | CP={CP_mask}")
 
 
     wf2 = Workflow(name="NeuroMelAnchor_Phase2")
@@ -2148,7 +2153,7 @@ if run_phase2:
     nm_to_template.inputs.initial_moving_transform_com = 1
     nm_to_template.inputs.environ = safe_env
 
-    # Which transforms carry template-space masks (SN/CP traces, QC atlases) to NM space
+    # Which transforms carry template-space masks (SNc/CP traces, QC atlases) to NM space
     if args.trace_route == 't1':
         GrabT1Route = Node(SelectFiles({
             'nm_to_t1_inv': '{subject_id}/transforms/NM_to_T1_InvComposite/transformInverseComposite.h5',
@@ -2236,7 +2241,7 @@ if run_phase2:
     cnr_seed.inputs.slice_fill = seed_slice_fill
 
     # =================================================================
-    # Search Region (propagated SN mask, optionally grown)
+    # Search Region (propagated SNc mask, optionally grown)
     # =================================================================
     search_region = Node(Function(input_names=['native_sn_mask', 'dilation_mm'],
                                   output_names=['search_file'],
@@ -2281,7 +2286,7 @@ if run_phase2:
     roi_mask_node.inputs.dilation_mm = 6.0
 
     # =================================================================
-    # Anchor Atlas Mask to SN
+    # Anchor Atlas Mask to SNc
     # =================================================================
 
     anchor_atlas = Node(Registration(), name='Anchor_CIT168_to_NM')

@@ -15,7 +15,7 @@ are the easy part; ANTs, SPM12 and ITK-SNAP must be installed separately and be 
 | **MATLAB and SPM12** | stage 1 | Realignment and optional smoothing |
 | **ITK-SNAP** | stage segment | Manual tracing |
 | FireANTs and a CUDA GPU | stage segment with `--drawing_template v4` | Normally supplied by a container; see step 5 |
-| FSL and MRtrix3 | `workflow/tools/fit_r2star.py` only | Not needed by the pipeline |
+| BrainstemNavigator | stage segment with `--drawing_template v4` | Atlas files, downloaded once to build the midbrain prior; see step 8 |
 
 Hardware: at least 16 GB of RAM (32 GB recommended), 8 or more cores, and plenty of
 disk, since the Nipype work directory is far larger than the outputs. A CUDA GPU is
@@ -125,9 +125,25 @@ export TEMPLATEFLOW_HOME=/path/to/templateflow
 Needed by `--hires` and by the V4 drawing template. It is derived, so it is not committed:
 
 ```bash
-python workflow/tools/resample_mni_reference.py \
+python workflow/scripts/resample_mni_reference.py \
     --out-dir resources/tpl-MNI152NLin2009cAsym
 ```
+
+## 8. Build the midbrain prior
+
+Needed by the V4 drawing template, which crops every subject to it. It is made from
+BrainstemNavigator, whose licence does not allow sharing files derived from it, so it is not in
+the repository. Download BrainstemNavigator from NITRC
+(<https://www.nitrc.org/projects/brainstemnavig>; non-commercial research use only), then:
+
+```bash
+python workflow/scripts/make_midbrain_prior.py \
+    --brainstem-navigator /path/to/BrainstemNavigatorv1.0/1.0/2a.BrainstemNucleiAtlas_MNI/labels_thresholded_binary_0.35 \
+    --out resources/tpl-MNI152NLin2009cAsym/HarvardOxford/Midbrain.nii.gz
+```
+
+Both files are listed in `.gitignore`. See
+[../resources/README.md](../resources/README.md#files-to-build-after-cloning).
 
 ---
 
@@ -160,6 +176,7 @@ python workflow/scripts/neuromelanchor_pipeline.py \
 | `ITK-SNAP not found on PATH` | Install ITK-SNAP, or run a stage other than `segment` |
 | TemplateFlow download failures | Set `TEMPLATEFLOW_HOME` to a writable path |
 | `0.5mm MNI reference not found` | Run step 7 |
+| `Midbrain prior not found` | Run step 8 |
 | `No module named fireants` | Provide a container, install fireants and torch, or use `--drawing_template naive` |
 | Out of memory during registration | Lower `--n_procs`; ITK threads are capped at `min(n_procs, 8)` |
 

@@ -6,7 +6,7 @@ What each processing step does and why. For how to run them, see [USAGE.md](USAG
 
 ## The problem
 
-The substantia nigra is small, has no reliable boundary on a T1-weighted image, and varies in
+The substantia nigra pars compacta (SNc) is small, has no reliable boundary on a T1-weighted image, and varies in
 position and shape between people. An atlas mask warped into a subject's space inherits every
 error of that warp, and the errors are large relative to the structure.
 
@@ -15,7 +15,7 @@ absolute NM intensity varies with coil loading, sequence and subject, so a fixed
 threshold means something different on every scan.
 
 NeuroMelAnchor separates the two sources of information. The **shape prior** comes from a
-group-level template on which SN and CP are traced once. The **intensity evidence** comes from
+group-level template on which SNc and CP are traced once. The **intensity evidence** comes from
 each subject's own NM signal, expressed relative to the cerebral peduncle, which is white matter
 next to the SN with no neuromelanin. Dividing by the CP reference removes scanner and subject
 scaling.
@@ -31,7 +31,7 @@ on.
 2. **Realign (SPM).** Motion-correct the NM acquisitions to their mean. This also yields the
    realignment parameters used for motion QC.
 3. **N4 bias field correction (ANTs)**, per realigned volume. NM images have strong receive-coil
-   shading, which would otherwise dominate any intensity comparison between SN and CP.
+   shading, which would otherwise dominate any intensity comparison between SNc and CP.
 4. **Average.** The mean of the bias-corrected volumes becomes the subject's NM reference image
    (`--nm_image_strategy first` keeps only the first acquisition instead).
 5. **Brain extraction (ANTs)** on the T1.
@@ -46,7 +46,7 @@ on.
 11. **Group-average NM template:** the mean of the normalized NM images.
 
 With `--hires`, the saved transforms are reapplied onto a 0.5 mm grid to give
-`NM_MNI_res-05.nii`. At 1 mm the SN is only a few voxels across, so the finer grid matters for
+`NM_MNI_res-05.nii`. At 1 mm the SNc is only a few voxels across, so the finer grid matters for
 tracing.
 
 ---
@@ -60,9 +60,10 @@ that are only approximately aligned. By default the pipeline therefore builds th
 template** with FireANTs (`workflow/scripts/template_builder.py`) from each subject's 0.5 mm NM
 image in MNI space:
 
-1. The midbrain prior (built from BrainstemNavigator nuclei) is trimmed to a fixed midbrain box
+1. The midbrain prior (built after cloning from BrainstemNavigator nuclei; see
+   [../resources/README.md](../resources/README.md)) is trimmed to a fixed midbrain box
    and split into left and right halves.
-2. Each subject's left and right SN centroids are found from its brightest voxels, and every
+2. Each subject's left and right SNc centroids are found from its brightest voxels, and every
    subject is translated so its centroids match the cohort average.
 3. Subjects are masked and cropped to the midbrain, and the initial template is a
    correlation-weighted mean.
@@ -77,7 +78,7 @@ off. This makes a tracing drawn on V4 land correctly when Stage 2 registers subj
 group average; the shift introduces no stretching and keeps V4's 0.5 mm grid.
 
 ITK-SNAP opens with V4 as the main image and the 0.5 mm MNI T1 as an overlay. **CP is label 1
-and SN is label 2.** See [MANUAL_SEGMENTATION.md](MANUAL_SEGMENTATION.md).
+and SNc is label 2.** See [MANUAL_SEGMENTATION.md](MANUAL_SEGMENTATION.md).
 
 `--drawing_template naive` skips all of this and uses the plain group mean, which needs no GPU
 or container but gives a blurrier target.
@@ -97,11 +98,11 @@ measure how it differs from the alternatives.
    rather than a reuse of Stage 1: both images have the same contrast, which is a much
    better-posed problem than going through the T1 and MNI. With `--trace_route t1` this step is
    skipped and the stage 1 NM to T1 and T1 to MNI transforms are used instead.
-2. **Warp SN, CP and the CIT168 SNc to native NM space** with the inverse transform and
+2. **Warp the SNc and CP tracings and the CIT168 SNc to native NM space** with the inverse transform and
    nearest-neighbour interpolation, so the subject's own data is never resampled.
-3. **Search region.** The warped SN tracing, grown by `--search_dilation_mm`. The distance is
+3. **Search region.** The warped SNc tracing, grown by `--search_dilation_mm`. The distance is
    measured in millimetres, so anisotropic voxels are handled correctly. The NM mask can only
-   keep voxels inside this region, so a tight tracing caps how much of the SN it can find;
+   keep voxels inside this region, so a tight tracing caps how much of the SNc it can find;
    growing the region lets the subject's contrast decide the boundary instead. The default of 0
    uses the tracing as drawn; the Brainhack Western 2026 poster used 0.5 mm.
 4. **Contrast map.** The CP mask is eroded by one voxel, or left uneroded if fewer than 20
@@ -113,7 +114,7 @@ measure how it differs from the alternatives.
    it is a contrast ratio with no noise term.
 5. **NM mask.** Search-region voxels whose smoothed ratio is at or above the larger of the floor
    (`--seed_cnr_floor`, 0.05) and the region's 55th percentile (`--seed_cnr_percentile`), and at or below its 99th percentile. Holes are
-   filled, components under 15 voxels are dropped, and the largest two (left and right SN) are
+   filled, components under 15 voxels are dropped, and the largest two (left and right SNc) are
    kept. The result is closed with a 3 x 3 x 3 element and intersected with the search region,
    so the closing cannot grow the mask outside it. `--seed_slice_fill` also fills holes within each
    axial slice.

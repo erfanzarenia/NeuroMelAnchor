@@ -1,16 +1,16 @@
 # Manual Segmentation
 
-The one interactive step in the pipeline: tracing SN and CP on the group template. It
+The one interactive step in the pipeline: tracing SNc and CP on the group template. It
 is done **once per dataset**, not once per subject.
 
 ---
 
 ## Why two regions
 
-**Substantia nigra (label 2)** is the target, and it also defines the search region
+**Substantia nigra pars compacta (SNc, label 2)** is the target, and it also defines the search region
 inside which each subject's NM contrast is evaluated. Trace it generously enough that
-no subject's true SN falls outside it: the contrast threshold does the tightening, and
-a tracing that clips the SN cannot be recovered downstream. `--search_dilation_mm` can
+no subject's true SNc falls outside it: the contrast threshold does the tightening, and
+a tracing that clips the SNc cannot be recovered downstream. `--search_dilation_mm` can
 grow the propagated tracing afterwards, but it grows it evenly in every direction, so
 it is no substitute for a tracing that follows the anatomy.
 
@@ -29,7 +29,8 @@ python workflow/scripts/neuromelanchor_pipeline.py ... --stage segment
 ```
 
 With the default `--drawing_template v4` the pipeline builds the V4 midbrain template
-(about 35 minutes on a GPU), aligns it to the group average, and opens ITK-SNAP with:
+(about 35 minutes on a GPU, from the midbrain prior built after cloning; see
+[../resources/README.md](../resources/README.md#files-to-build-after-cloning)), aligns it to the group average, and opens ITK-SNAP with:
 
 - **Main image:** the V4 template at 0.5 mm, already cropped to the midbrain, so no
   navigation is needed
@@ -46,9 +47,9 @@ workspace instead. That view is not cropped, so go to the midbrain by typing
 ## Protocol
 
 1. Work in the axial view and confirm in the coronal and sagittal views.
-2. Move through the slices until the SN is visible as the bright band posterolateral
+2. Move through the slices until the SNc is visible as the bright band posterolateral
    to the cerebral peduncle.
-3. Trace **SN as label 2** on both sides, following the bright band. Err towards
+3. Trace **SNc as label 2** on both sides, following the bright band. Err towards
    slightly generous rather than slightly tight.
 4. Trace **CP as label 1** on both sides, in the body of the peduncle rather than at
    its border with the SN.
@@ -59,7 +60,7 @@ workspace instead. That view is not cropped, so go to the midbrain by typing
 
 ## What the pipeline checks
 
-When it resumes, the pipeline splits the combined label volume into SN and CP masks
+When it resumes, the pipeline splits the combined label volume into SNc and CP masks
 and stops if:
 
 - the saved mask is empty, which means ITK-SNAP was closed without saving
@@ -81,13 +82,10 @@ The tracing is written to `<output_root>/manual_trace_v4/` (or `manual_trace/` f
 - If the saved mask is not on the current V4 grid, the pipeline stops rather than
   silently resampling a tracing onto a template it was not drawn on.
 
-Earlier MNI-space tracings from before the V4 template are kept, unused, under
-`resources/`; see [../resources/README.md](../resources/README.md).
-
 ---
 
 ## Per-subject manual masks
 
-These are separate from this step. Optional per-subject SN tracings in **native NM
+These are separate from this step. Optional per-subject SNc tracings in **native NM
 space**, passed with `--manual_dir`, are used only for evaluation and never feed back
 into segmentation. See [DATA_SPECIFICATION.md](DATA_SPECIFICATION.md).

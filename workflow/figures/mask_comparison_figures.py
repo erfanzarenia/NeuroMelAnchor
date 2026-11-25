@@ -218,7 +218,7 @@ def hd95_mm(mask_a, mask_b, spacing):
 
 
 def lobe_stats(mask, affine):
-    """Left/right component sizes for the SN, which is bilateral by anatomy.
+    """Left/right component sizes for the SNc, which is bilateral by anatomy.
 
     A healthy seed is two clusters of comparable size straddling the midline.
     The ratio is the informative asymmetry check - a single connected-component
@@ -352,7 +352,7 @@ def build_subject_figure(subject, out_file, n_slices=3, margin=20, dpi=170):
     else:
         lobe_text = "NM seed: empty"
 
-    fig.suptitle(f"{subject['subject_id']} - SN mask comparison\n{lobe_text}", fontsize=11)
+    fig.suptitle(f"{subject['subject_id']} - SNc mask comparison\n{lobe_text}", fontsize=11)
     fig.legend(handles=legend_handles([m for m in OVERLAY_METHODS if masks.get(m) is not None]),
                loc="lower center", ncol=len(OVERLAY_METHODS), fontsize=9, frameon=False)
     fig.tight_layout(rect=[0, 0.05, 1, 0.93])
@@ -451,7 +451,7 @@ def build_contact_sheet(records, out_dir, rows_per_page=8, n_slices=3,
             axis.text(0.0, 0.5, "\n".join(lines), fontsize=8.5, family="monospace",
                       va="center", ha="left", transform=axis.transAxes)
 
-        fig.suptitle(f"SN mask contact sheet - page {page_index} of {len(pages)} "
+        fig.suptitle(f"SNc mask contact sheet - page {page_index} of {len(pages)} "
                      f"(worst agreement first)", fontsize=12)
         fig.legend(handles=legend_handles(CONTACT_METHODS), loc="lower center",
                    ncol=len(CONTACT_METHODS), fontsize=9, frameon=False)
@@ -471,7 +471,7 @@ def build_contact_sheet(records, out_dir, rows_per_page=8, n_slices=3,
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Per-subject and cohort SN mask comparison figures from Stage 2 outputs")
+        description="Per-subject and cohort SNc mask comparison figures from Stage 2 outputs")
     parser.add_argument("--output_root", required=True, type=Path,
                         help="Stage 2 output directory containing sub-* folders")
     parser.add_argument("--out_dir", default=None, type=Path,

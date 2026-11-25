@@ -13,7 +13,7 @@ paths:
   design_dir:   /path/to/bids_root                # --design_dir, contains sub-*
   output_root:  /path/to/NeuroMelAnchor/outputs   # --output_root, inside project_root for V4
   work_dir:     /path/to/work                     # --work_dir, large and disposable
-  manual_dir:   null                              # --manual_dir, optional per-subject SN masks
+  manual_dir:   null                              # --manual_dir, optional per-subject SNc masks
 
 input:
   nm_input: combo              # --nm_input {combo, echo}
@@ -34,7 +34,7 @@ template:
   rebuild_template: false      # --rebuild_template, refuses to run while a tracing exists
 
 nm_mask:
-  search_dilation_mm: 0.0      # --search_dilation_mm, grow the propagated SN tracing (the poster used 0.5)
+  search_dilation_mm: 0.0      # --search_dilation_mm, grow the propagated SNc tracing (the poster used 0.5)
   seed_cnr_floor: 0.05         # --seed_cnr_floor
   seed_cnr_percentile: 55      # --seed_cnr_percentile
   seed_min_cluster_voxels: 15  # --seed_min_cluster_voxels

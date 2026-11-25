@@ -100,7 +100,7 @@ def create_core_rim_nm_mask():
 
 
 def _core_rim_inputs(nifti_factory, cnr_core, cnr_rim):
-    """A 7x7x7 SN cube whose interior and boundary carry different CNR values."""
+    """A 7x7x7 SNc cube whose interior and boundary carry different CNR values."""
     shape = (11, 11, 11)
     sn = np.zeros(shape, dtype=np.float32)
     sn[2:9, 2:9, 2:9] = 1

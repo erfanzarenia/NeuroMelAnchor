@@ -55,7 +55,7 @@ python workflow/scripts/neuromelanchor_pipeline.py ... --stage segment
 ```
 
 Builds the FireANTs V4 midbrain template (about 35 minutes on a GPU), aligns it to the
-group average, and opens ITK-SNAP. Trace **CP as label 1** and **SN as label 2**, save
+group average, and opens ITK-SNAP. Trace **CP as label 1** and **SNc as label 2**, save
 with Ctrl+S, and close ITK-SNAP to let the pipeline continue. This is done **once per
 dataset**; every later run reuses the tracing. See
 [MANUAL_SEGMENTATION.md](MANUAL_SEGMENTATION.md) for the protocol.
@@ -71,12 +71,12 @@ python workflow/scripts/neuromelanchor_pipeline.py ... --stage 2 \
   --manual_dir /path/to/manual_masks
 ```
 
-Registers each subject to the group template, warps SN and CP back to native NM
+Registers each subject to the group template, warps SNc and CP back to native NM
 space, builds the search region, computes the contrast map and the NM mask, derives
 the comparison masks, and scores them. `--manual_dir` is optional; without it the
 masks are compared only with each other and with the atlases.
 
-`--search_dilation_mm` grows the propagated SN tracing before the NM threshold is
+`--search_dilation_mm` grows the propagated SNc tracing before the NM threshold is
 applied. The default of 0 uses the tracing as drawn. See [WORKFLOW.md](WORKFLOW.md)
 and the sweep section below.
 
@@ -154,11 +154,11 @@ Stage 1 workflow.
 
 | Option | Default | Purpose |
 |---|---|---|
-| `--search_dilation_mm` | `0` | Grow the propagated SN search region by this many mm before the NM threshold. `0` keeps the tracing as drawn |
+| `--search_dilation_mm` | `0` | Grow the propagated SNc search region by this many mm before the NM threshold. `0` keeps the tracing as drawn |
 | `--seed_cnr_floor` | `0.05` | Absolute minimum contrast ratio for a voxel to enter the NM mask |
 | `--seed_cnr_percentile` | `55` | Subject-adaptive percentile of the search region's contrast; voxels above it are kept. Set it low (0 to 5) to let the floor define the mask |
 | `--seed_min_cluster_voxels` | `15` | Drop connected clusters smaller than this |
-| `--seed_components_to_keep` | `2` | Keep only the largest N components; 2 for a bilateral SN |
+| `--seed_components_to_keep` | `2` | Keep only the largest N components; 2 for a bilateral SNc |
 | `--seed_cnr_fwhm` | `1.0` | Smoothing of the contrast map before thresholding, in mm FWHM |
 | `--seed_slice_fill` | off | Also fill holes within each axial slice of the final mask |
 | `--seed_image` | `n4` | Build the mask from the stage 1 bias-corrected image (`n4`) or from the same run without bias correction (`raw`, which needs `--nm_image_strategy first`) |
@@ -181,7 +181,7 @@ be traced back to the settings used.
 
 | Option | Default | Purpose |
 |---|---|---|
-| `--manual_dir` | none | Per-subject manual SN masks, as `<sub>/anat/<sub>_space-NM_label-SN_desc-manual_mask.nii*` |
+| `--manual_dir` | none | Per-subject manual SNc masks, as `<sub>/anat/<sub>_space-NM_label-SN_desc-manual_mask.nii*` |
 | `--prob_atlas_mni` | CIT168 probabilistic SNc | Probabilistic SNc atlas for the `ProbCIT` comparison |
 | `--prob_atlas_threshold` | `0.25` | Threshold applied after warping it to native space |
 | `--skip_prob_atlas` | off | Disable the `ProbCIT` comparison |
@@ -228,7 +228,7 @@ singularity exec --nv --bind /path/to/project fireants.sif python \
 ```
 
 `--mni-prior` defaults to `resources/tpl-MNI152NLin2009cAsym/HarvardOxford/Midbrain.nii.gz`,
-resolved from the script's own location.
+resolved from the script's own location; build it first ([INSTALL.md](INSTALL.md), step 8).
 
 `template_builder_native.py` and `native_template_prep.py` build a template on a
 chosen subject's native grid instead of in MNI space. They are experimental and are
@@ -242,12 +242,6 @@ not called by the pipeline; see [STATUS.md](STATUS.md).
 comparing the NM mask with the atlases. It reads finished outputs and never runs the
 pipeline. See [../workflow/figures/README.md](../workflow/figures/README.md).
 
-## Standalone tools
-
-`workflow/tools/` holds utilities for preparing inputs and rebuilding resources. Every
-tool takes its paths on the command line; run any with `--help`. See
-[../workflow/tools/README.md](../workflow/tools/README.md).
-
 ---
 
 ## Troubleshooting
@@ -258,13 +252,14 @@ tool takes its paths on the command line; run any with `--help`. See
 | `ANTs not found on path` | `ANTSPATH` not exported, or ANTs not installed |
 | `Matlab not found on path` | Stage 1 needs MATLAB with SPM12 on the MATLAB path |
 | `ITK-SNAP not found on PATH` | Needed by `--stage segment` |
-| `0.5mm MNI reference not found` | Run `workflow/tools/resample_mni_reference.py` |
+| `0.5mm MNI reference not found` | Build it with `workflow/scripts/resample_mni_reference.py`; see [INSTALL.md](INSTALL.md), step 7 |
+| `Midbrain prior not found` | Build it from BrainstemNavigator with `workflow/scripts/make_midbrain_prior.py`; see [INSTALL.md](INSTALL.md), step 8 |
 | `V4 needs a 0.5 mm NM_MNI_res-05.nii image for every subject` | Rerun Stage 1 with `--hires` for the listed subjects |
 | `--output_root must sit inside --project_root` | The container mounts only `--project_root` |
 | `Move your existing tracing out of ...` | `--rebuild_template` would invalidate the tracing |
 | `... is not on the V4 drawing grid` | The tracing was drawn on a different template; move it aside or rebuild |
 | `Segmentation Mask is Empty` | ITK-SNAP was closed without saving |
-| `One or both masks have very few voxels` | Fewer than 50 voxels in CP or SN; inspect the tracing before continuing |
-| `SN mask missing` or `Group Average NM Template missing` | Run the earlier stage first |
+| `One or both masks have very few voxels` | Fewer than 50 voxels in CP or SNc; inspect the tracing before continuing |
+| `SNc mask missing` or `Group Average NM Template missing` | Run the earlier stage first |
 | No accuracy figures or statistics after group QC | They need `--manual_dir` and manual masks for the subjects |
 | Out of memory | Lower `--n_procs` |

@@ -34,6 +34,12 @@ workflow/workspace/Automated_Setup.itksnap
 *.nii.gz
 !resources/**/*.nii
 !resources/**/*.nii.gz
+# Built after cloning and never committed (resources/README.md): the 0.5 mm MNI reference, which
+# is derived and large, and the midbrain priors made from BrainstemNavigator, whose licence does
+# not allow sharing files derived from it.
+resources/tpl-MNI152NLin2009cAsym/MNI152NLin2009cAsym_res-05_desc-brain_T1w.nii.gz
+resources/tpl-MNI152NLin2009cAsym/HarvardOxford/Midbrain.nii.gz
+resources/tpl-MNI152NLin2009cAsym/HarvardOxford/Brainstem_Midbrain.nii.gz
 work/
 work_*/
 Output/

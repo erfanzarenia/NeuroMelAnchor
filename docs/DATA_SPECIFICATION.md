@@ -43,11 +43,13 @@ with `--nm_echo`.
 | `snit` | `{sub}_acq-MP2RAGEpostproc_run-01_T1w.nii.gz` |
 
 Used for brain extraction, as the NM registration target, and as the bridge to MNI space. For
-7T MP2RAGE data, denoise the UNI image first with `workflow/tools/mp2rage_uniden_batch.sh`.
+7T MP2RAGE data, denoise the UNI image first, for example with the method of O'Brien et al.
+(2014, *PLoS ONE*, 9(6), e99676, https://doi.org/10.1371/journal.pone.0099676) as implemented in
+<https://github.com/khanlab/mp2rage_genUniDen>.
 
 ### Manual masks (optional)
 
-Passed with `--manual_dir`; binary, in native NM space:
+Passed with `--manual_dir`; binary SNc tracings, in native NM space:
 
 ```
 <manual_dir>/sub-001/anat/sub-001_space-NM_label-SN_desc-manual_mask.nii[.gz]
@@ -60,8 +62,8 @@ they never feed back into segmentation.
 ### Atlas resources
 
 Resolved from `--project_root/resources/tpl-MNI152NLin2009cAsym/`. See
-[../resources/README.md](../resources/README.md) for the full table and for the one file that
-must be generated after cloning.
+[../resources/README.md](../resources/README.md) for the full table, the licences, and the two files
+that must be built after cloning.
 
 ---
 
@@ -69,6 +71,10 @@ must be generated after cloning.
 
 `<input>` stands for the input NM file name without its extension, for example
 `sub-002_run-1_echo-1_part-mag_MEGRE`.
+
+Some file names keep an older label: `SN` in `Native_SN_Search_Region.nii.gz`, `SN_Mask_QC.json`,
+`SN_ROI_Mask.nii.gz` and `SN_Template_V4.nii.gz`, and `label-SN` in the manual masks, stand for
+the traced SNc. The names are unchanged so existing outputs and masks stay readable.
 
 ### `anat/`
 
@@ -80,10 +86,10 @@ must be generated after cloning.
 | `NM_MNI.nii` | 1 | NM in MNI space, 1 mm |
 | `NM_MNI_res-05.nii` | 1 | NM in MNI space, 0.5 mm; only with `--hires` |
 | `sNM_MNI.nii` | 1 | Smoothed NM in MNI space; only with `--smooth` above 0 |
-| `MNI_SNc_Manual_trans.nii.gz` | 2 | The traced SN, warped to native NM space |
+| `MNI_SNc_Manual_trans.nii.gz` | 2 | The traced SNc, warped to native NM space |
 | `MNI_CP_Manual_trans.nii.gz` | 2 | The traced CP, warped to native NM space |
-| `Native_SN_Search_Region.nii.gz` | 2 | The search region: the warped SN, grown by `--search_dilation_mm` |
-| `Native_Tractography_Seed_SNc.nii.gz` | 2 | **The NM-defined SN mask** |
+| `Native_SN_Search_Region.nii.gz` | 2 | The search region: the warped SNc tracing, grown by `--search_dilation_mm` |
+| `Native_Tractography_Seed_SNc.nii.gz` | 2 | **The NM-defined SNc mask** |
 | `Native_CoreRim_NM_Mask.nii.gz` | 2 | The core-rim variant; absent with `--skip_core_rim_nm` |
 | `SNc_trans.nii.gz` | 2 | CIT168 binary SNc, warped to native NM space |
 | `SN_ROI_Mask.nii.gz` | 2 | The NM mask grown by 6 mm, which limits the anchoring registration |
@@ -146,7 +152,7 @@ not copied to the output root.
 | `Registration_norm-T1_to_MNI_QC.png` | Stage 1 | The normalized T1 over the MNI T1 |
 | `Registration_Atlas_on_T1Norm_QC.png` | Stage 1 | CIT168 SNc over the normalized T1 |
 | `Run_Alignment_Overlay_QC.png` | Stage 1 | The realigned acquisitions overlaid |
-| `CNR_Histogram.png` | Stage 2 | CP and SN intensity distributions, with the CP reference marked and the threshold in the title |
+| `CNR_Histogram.png` | Stage 2 | CP and SNc intensity distributions, with the CP reference marked and the threshold in the title |
 | `CoreRim_NM_Summary.json` | Stage 2 | Core and rim voxel counts, candidates and kept components |
 | `Subject_QC_Dashboard.png` | Group QC | Contours of every mask on the subject's NM image |
 | `Stage2_Output_Manifest.json` | Group QC | Which expected masks exist, with their shapes, voxel counts and grid checks, and any warnings |
@@ -165,8 +171,8 @@ not copied to the output root.
 │   ├── GroupAverage_to_V4_0GenericAffine.mat
 │   └── build/                              builder work directory, when the pipeline builds V4
 ├── manual_trace_v4/
-│   ├── MNI_Manual_Masks_combined.nii.gz    the tracing: 1 = CP, 2 = SN
-│   ├── MNI_SNc_Manual.nii.gz               SN, split from the tracing
+│   ├── MNI_Manual_Masks_combined.nii.gz    the tracing: 1 = CP, 2 = SNc
+│   ├── MNI_SNc_Manual.nii.gz               SNc, split from the tracing
 │   ├── MNI_CP_Manual.nii.gz                CP, split from the tracing
 │   └── itksnap_labels.txt
 ├── manual_trace/                           the same, for --drawing_template naive

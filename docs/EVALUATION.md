@@ -55,7 +55,7 @@ skipped. In each pair name the first mask is A and the second is B.
 Empty masks give `NaN` for the distance metrics instead of raising, so one bad subject does not
 abort a group run.
 
-`SN_Mask_QC.json` also summarizes each mask's connected components. The SN should give **two**
+`SN_Mask_QC.json` also summarizes each mask's connected components. The SNc should give **two**
 (left and right); one or three is a warning sign whatever the DICE.
 
 ### QC flags
@@ -83,7 +83,7 @@ abort a group run.
 | `cnr/SN_Mask_QC.json` | All pairwise metrics, component summaries and flags |
 | `cnr/Seed_Diagnostics.json` | Sizes of the NM mask and the search region, and the region's mean contrast ratio |
 | `qc/Subject_QC_Dashboard.png` | Contours of every mask on the subject's NM image; the quickest way to see why a number is low |
-| `qc/CNR_Histogram.png` | CP and SN intensity distributions. A distribution with no bright tail means little NM contrast, and every number downstream should be distrusted |
+| `qc/CNR_Histogram.png` | CP and SNc intensity distributions. A distribution with no bright tail means little NM contrast, and every number downstream should be distrusted |
 | `qc/CoreRim_NM_Summary.json` | Core and rim sizes, candidates and kept components |
 | `qc/Stage2_Output_Manifest.json` | What was produced and any warnings. **Check this first when a subject looks wrong** |
 | `metrics/motion_params.json` | Translation and rotation ranges from realignment |
@@ -126,7 +126,7 @@ Group QC writes these when manual masks are available.
 Asks whether NM contrast adds anything beyond registration and position. For each subject with
 a manual mask it scores three masks against the expert mask:
 
-1. **Propagated drawing:** the warped SN tracing, from registration alone.
+1. **Propagated drawing:** the warped SNc tracing, from registration alone.
 2. **NM-blind mask:** the same share of the search region that the percentile threshold keeps
    (the top 45% at a `seed_cnr_percentile` of 55), chosen by depth, meaning the voxels furthest
    from the region's edge, instead of by brightness.
