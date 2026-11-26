@@ -133,7 +133,7 @@ not copied to the output root.
 
 | File | Contents |
 |---|---|
-| `Subject_CNR_Map_Smoothed.nii.gz` | The contrast ratio map, (NM - CP) / CP, computed inside the search region and smoothed |
+| `Subject_CNR_Map_Smoothed.nii.gz` | The contrast ratio map, (NM - CP) / CP, smoothed and then restricted to the search region; zero outside it |
 | `Seed_Diagnostics.json` | Voxel counts of the NM mask and the search region, and the region's mean contrast ratio |
 | `SN_Mask_QC.json` | Every pairwise comparison, per-mask component summaries, and QC flags |
 

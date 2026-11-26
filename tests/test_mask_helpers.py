@@ -386,3 +386,28 @@ def test_seed_slice_fill_stays_inside_the_search_region(nifti_factory):
 
     seed = nib.load(seed_out).get_fdata() > 0
     assert seed.any() and not (seed & ~(search > 0)).any()
+
+
+def test_contrast_map_is_smoothed_before_it_is_restricted_to_the_search_region(nifti_factory):
+    import matplotlib
+    matplotlib.use("Agg")
+    extract_tractography_seed = load_functions("extract_tractography_seed")["extract_tractography_seed"]
+
+    # Uniform NM signal reaching past the search region on every side, further than the kernel
+    # reaches, so smoothing must leave the ratio the same everywhere inside the region, edge included.
+    shape = (30, 30, 30)
+    nm = np.zeros(shape, dtype=np.float32); search = np.zeros(shape, dtype=np.float32); cp = np.zeros(shape, dtype=np.float32)
+    nm[4:26, 4:26, 2:14] = 150
+    search[8:22, 8:22, 6:10] = 1
+    cp_block = (slice(4, 26), slice(4, 26), slice(20, 26))
+    nm[cp_block] = 100 + np.random.RandomState(0).normal(0, 3, size=nm[cp_block].shape); cp[cp_block] = 1
+
+    cnr_out, _, _, _ = extract_tractography_seed(
+        nifti_factory("nm.nii.gz", nm), nifti_factory("search.nii.gz", search), nifti_factory("cp.nii.gz", cp),
+        cnr_floor=0.0, cnr_percentile=55, min_cluster_vox=15, keep_components=2, cnr_fwhm=1.5, slice_fill=False)
+
+    cnr = nib.load(cnr_out).get_fdata()
+    inside = search > 0
+    assert np.ptp(cnr[inside]) < 1e-6   # no fall-off towards the edge of the region
+    assert cnr[inside].min() > 0.4      # (150 - about 100) / about 100
+    assert not cnr[~inside].any()       # and nothing outside it

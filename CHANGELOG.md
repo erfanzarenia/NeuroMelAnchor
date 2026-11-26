@@ -1,5 +1,18 @@
 # Changelog
 
+## November 2026: contrast map smoothing
+
+- **The contrast map is smoothed before it is restricted to the search region.** It used to be
+  set to zero outside the region first, so the `--seed_cnr_fwhm` smoothing averaged the voxels
+  near the region's edge with those zeros and pulled their ratio towards zero. The map is now
+  computed over the whole image, smoothed there, and then restricted to the region.
+  `Subject_CNR_Map_Smoothed.nii.gz` is zero outside the region, with no blurred margin.
+- **Nothing else in the pipeline changes.** The CP reference, the thresholds, the component
+  filter, the closing, the outputs and their formats are as before. The NM mask, the core-rim
+  mask and the scores built on them follow the new map, so they differ from those of earlier
+  runs; rerun Stage 2 to update them. On two BioGen 7T subjects the new NM masks overlap the old
+  ones with a DICE of 0.85 to 0.92.
+
 ## November 2026: atlas licences, SNc wording and removals
 
 - **Atlas licences.** Every file in `resources/` was checked against its upstream licence.

@@ -757,6 +757,7 @@ def extract_tractography_seed(nm_image, native_sn_mask, native_cp_mask, cnr_floo
     Create the subject-specific NM seed mask.
 
     The mask is built from NM contrast relative to the cerebral peduncle (CP).
+    The contrast map is smoothed before it is restricted to the search region.
     The final threshold is subject-adaptive: it keeps voxels above the fixed CNR
     floor and above a chosen percentile of this subject's SNc-search CNR values.
     """
@@ -825,14 +826,18 @@ def extract_tractography_seed(nm_image, native_sn_mask, native_cp_mask, cnr_floo
     if cp_reference_intensity <= 0:
         cp_reference_intensity = float(np.mean(cp_values))
 
+    # The ratio is computed over the whole image and smoothed there, and only then restricted to
+    # the search region. Smoothing a map that is already zero outside the region would average the
+    # voxels at its edge with those zeros and lower their ratio.
     cnr_data = np.zeros_like(nm_data)
     finite_nm_voxels = np.isfinite(nm_data)
-    cnr_data[sn_mask & finite_nm_voxels] = (
-        nm_data[sn_mask & finite_nm_voxels] - cp_reference_intensity) / cp_reference_intensity
+    cnr_data[finite_nm_voxels] = (
+        nm_data[finite_nm_voxels] - cp_reference_intensity) / cp_reference_intensity
     cnr_img = nib.Nifti1Image(cnr_data, nm_img.affine, nm_img.header)
 
     smoothed_cnr_img = smooth_img(cnr_img, fwhm=float(cnr_fwhm))
-    smoothed_cnr_data = smoothed_cnr_img.get_fdata()
+    smoothed_cnr_data = np.where(sn_mask, smoothed_cnr_img.get_fdata(), 0.0)
+    smoothed_cnr_img = nib.Nifti1Image(smoothed_cnr_data, smoothed_cnr_img.affine, smoothed_cnr_img.header)
 
     sn_cnr_values = smoothed_cnr_data[sn_mask]
     sn_cnr_values = sn_cnr_values[np.isfinite(sn_cnr_values)]

@@ -107,10 +107,11 @@ measure how it differs from the alternatives.
    uses the tracing as drawn; the Brainhack Western 2026 poster used 0.5 mm.
 4. **Contrast map.** The CP mask is eroded by one voxel, or left uneroded if fewer than 20
    voxels would remain. The CP reference is the mode of the CP intensities, estimated with a
-   kernel density, or their median if that fails. The map is (NM - CP reference) / CP reference
-   inside the search region, smoothed with a Gaussian of `--seed_cnr_fwhm` (1 mm FWHM by default). The
-   map is computed from the stage 1 bias-corrected image, or with `--seed_image raw` from the same
-   run without bias correction. File names call it "CNR", but
+   kernel density, or their median if that fails. The map is (NM - CP reference) / CP reference,
+   smoothed with a Gaussian of `--seed_cnr_fwhm` (1 mm FWHM by default) and only then restricted
+   to the search region, so the voxels at the region's edge are not averaged with the zeros
+   outside it. The map is computed from the stage 1 bias-corrected image, or with
+   `--seed_image raw` from the same run without bias correction. File names call it "CNR", but
    it is a contrast ratio with no noise term.
 5. **NM mask.** Search-region voxels whose smoothed ratio is at or above the larger of the floor
    (`--seed_cnr_floor`, 0.05) and the region's 55th percentile (`--seed_cnr_percentile`), and at or below its 99th percentile. Holes are
