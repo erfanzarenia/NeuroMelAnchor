@@ -32,8 +32,8 @@ available references: manual tracings when provided, atlas-derived masks otherwi
 NeuroMelAnchor was started at Brainhack Western 2026, where it won the Excellence in
 Innovation award. It has since been developed substantially, mostly by Sam Marshall
 (@smarsh127), with input from Dr. Bruce Morton. Dylan Dinesh wrote the first documentation
-set and a modular refactor of the early pipeline, and rizviwazeen pinned the original Python
-environment. The repository is maintained by Erfan Zarenia.
+set and a modular refactor of the early pipeline. The repository is maintained by Erfan
+Zarenia.
 
 ---
 
